@@ -1,5 +1,7 @@
 # Transit Carbon Calculator
 
+[![A navy transit line diagram with yellow stops labeled week, month, year, and 10 years, under the question: How much carbon does my ride save?](og-image.png)](https://meyeringn.github.io/transit-carbon-calculator/)
+
 **How much carbon does my ride save?** A free, private calculator that turns a daily bus, trolley, subway, or train commute into real numbers: pounds of CO₂ avoided, car miles skipped, gallons of gas not burned, and gas money kept, by the week, month, year, and as many years as you keep riding.
 
 **Live tool:** https://meyeringn.github.io/transit-carbon-calculator/
