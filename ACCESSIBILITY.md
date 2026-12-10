@@ -10,6 +10,7 @@ Transit Carbon Calculator aims to meet the **Web Content Accessibility Guideline
 
 ## How it's tested
 
+- **Automated, on every change:** before a change goes live, axe-core checks each page against WCAG 2.2 A and AA rules at phone (375px) and desktop (1280px) widths. Any failure is flagged on the pull request. [See the latest results](https://github.com/meyeringn/transit-carbon-calculator/actions/workflows/accessibility.yml).
 - **Automated, every week:** each live tool is scanned with axe-core against WCAG 2.1 A and AA rules. [See the latest results](https://github.com/meyeringn/meyeringn.github.io/actions/workflows/accessibility-check.yml).
 - **Automated, every change:** `npm test` checks color contrast for every design token pair, the Content Security Policy, and copy rules. An offline browser test checks that every control has a name, that errors are announced and linked to their fields, that focus moves to your results, that Enter submits the form, and that nothing scrolls sideways at 390px.
 - **Reduced motion:** the tool respects your device's "reduce motion" setting. The one animation (the route line drawing in) turns off.
