@@ -1,5 +1,7 @@
 # Transit Carbon Calculator
 
+[![Tests](https://github.com/meyeringn/transit-carbon-calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/meyeringn/transit-carbon-calculator/actions/workflows/ci.yml) [![Accessibility check](https://github.com/meyeringn/transit-carbon-calculator/actions/workflows/accessibility.yml/badge.svg)](https://github.com/meyeringn/transit-carbon-calculator/actions/workflows/accessibility.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/meyeringn/transit-carbon-calculator/badge)](https://scorecard.dev/viewer/?uri=github.com/meyeringn/transit-carbon-calculator) [![License](https://img.shields.io/github/license/meyeringn/transit-carbon-calculator)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/meyeringn/transit-carbon-calculator?label=release)](https://github.com/meyeringn/transit-carbon-calculator/releases/latest)
+
 [![A navy transit line diagram with yellow stops labeled week, month, year, and 10 years, under the question: How much carbon does my ride save?](og-image.png)](https://meyeringn.github.io/transit-carbon-calculator/)
 
 **How much carbon does my ride save?** A free, private calculator that turns a daily bus, trolley, subway, or train commute into real numbers: pounds of CO₂ avoided, car miles skipped, gallons of gas not burned, and gas money kept, by the week, month, year, and as many years as you keep riding.
