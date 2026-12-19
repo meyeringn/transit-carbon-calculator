@@ -43,7 +43,7 @@ for (const m of css.matchAll(/url\('\.\.\/([^']+)'\)/g)) {
 }
 
 // 4. Design rules from docs/DESIGN.md.
-if (/\bInter\b/.test(css + html)) fail('Inter font found. This project uses Atkinson Hyperlegible Next and Overpass (see docs/DESIGN.md).');
+if (/\bInter\b/.test(css + html)) fail('Inter font found. This project uses Atkinson Hyperlegible Next and Shrikhand (see docs/DESIGN.md).');
 if (/linear-gradient\((?!\s*\d+deg,\s*var\(--car\))/.test(css)) fail('Decorative linear-gradient found. Only the hatched car bar may use one.');
 if (/box-shadow:\s*0 \d+px \d{2,}px/.test(css)) fail('Soft drop shadow found. Use flat borders (see docs/DESIGN.md).');
 const emoji = /\p{Extended_Pictographic}/u;
@@ -62,6 +62,7 @@ const pairs = [
   ['ink', 'paper', 4.5], ['ink', 'card', 4.5], ['ink-soft', 'card', 4.5], ['ink-soft', 'paper', 4.5],
   ['link', 'card', 4.5], ['error', 'card', 4.5], ['error', 'error-tint', 4.5],
   ['on-ink', 'ink', 4.5], ['on-ink-soft', 'ink', 4.5], ['yellow', 'ink', 4.5],
+  ['ink', 'yellow', 4.5], ['ink', 'leaf', 4.5], ['ink', 'sun', 4.5], ['ink-soft', 'sun', 4.5],
   ['rule', 'card', 3], ['ride', 'card', 3], ['car', 'card', 3], ['ride', 'paper', 3], ['car', 'paper', 3],
 ];
 for (const [fg, bg, min] of pairs) {

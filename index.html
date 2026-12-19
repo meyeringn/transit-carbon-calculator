@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: https://meyeringn.goatcounter.com; connect-src https://api.eia.gov https://meyeringn.goatcounter.com; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
-<meta name="theme-color" content="#12263f">
+<meta name="theme-color" content="#ffd02e">
 <title>Transit Carbon Calculator | How much carbon does my ride save?</title>
 <meta name="description" content="Turn your bus, trolley, or train commute into real numbers: CO2 avoided, car miles skipped, and gas money kept. Uses EPA emission factors. Built with Transit 4 All PA for Pennsylvania riders.">
 <meta property="og:type" content="website">
@@ -14,26 +14,96 @@
 <meta property="og:image" content="https://meyeringn.github.io/transit-carbon-calculator/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A navy transit line diagram with yellow stops labeled week, month, year, and 10 years, under the question: How much carbon does my ride save?">
+<meta property="og:image:alt" content="A bus rides over a green hill past rowhouses with solar panels, under a big yellow sun and the question: How much carbon does my ride save?">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <a class="skip" href="#trip">Skip to the calculator</a>
 
+<!-- The drawings. Every picture on this page is built from these, and each one is hidden from
+     screen readers because the words beside it say the same thing. Colors are literal so the
+     share image can reuse them. -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="v-bus" viewBox="0 0 160 80">
+      <path fill="#ffffff" stroke="#0f3d2a" stroke-width="3" d="M10 14q0-6 6-6h128q8 0 9 8l3 34v14H10z"/>
+      <path fill="#17643a" d="M10 44h146v20H10z"/>
+      <path fill="#0f3d2a" d="M18 16h18v22H18zM41 16h18v22H41zM64 16h18v22H64zM87 16h18v22H87zM134 16h11l3 26h-14z"/>
+      <path fill="#0f3d2a" d="M110 16h18v46h-18z"/><path fill="#8ed3e6" d="M112.500 19h5.500v40h-5.500zM120.500 19h5.500v40h-5.500z"/>
+      <circle cx="38" cy="64" r="10" fill="#0f3d2a"/><circle cx="38" cy="64" r="4" fill="#ffd02e"/>
+      <circle cx="96" cy="64" r="10" fill="#0f3d2a"/><circle cx="96" cy="64" r="4" fill="#ffd02e"/>
+    </symbol>
+    <symbol id="v-rail" viewBox="0 0 160 80">
+      <path fill="#ffffff" stroke="#0f3d2a" stroke-width="3" d="M2 12q0-4 4-4h68v56H2zM82 8h66q9 0 10 10v46H82z"/>
+      <path fill="#1f7fb5" d="M2 46h72v12H2zM82 46h76v12H82z"/>
+      <path fill="#0f3d2a" d="M74 18h8v40h-8zM8 16h16v22H8zM52 16h16v22H52zM88 16h16v22H88zM132 16h19q2 0 2 3v19h-21z"/>
+      <path fill="#0f3d2a" d="M29 14h18v44H29zM109 14h18v44h-18z"/><path fill="#8ed3e6" d="M31 17h6.500v38H31zM39 17h6v38h-6zM111 17h6.500v38H111zM119 17h6v38h-6z"/>
+      <path fill="#0f3d2a" d="M0 64h160v5H0z"/><circle cx="18" cy="70" r="6" fill="#0f3d2a"/><circle cx="58" cy="70" r="6" fill="#0f3d2a"/><circle cx="100" cy="70" r="6" fill="#0f3d2a"/><circle cx="140" cy="70" r="6" fill="#0f3d2a"/>
+    </symbol>
+    <symbol id="v-commuter" viewBox="0 0 160 80">
+      <path fill="none" stroke="#0f3d2a" stroke-width="3" d="M40 14L52 2L64 14M30 2h44"/>
+      <path fill="#dfe6e2" d="M4 14h132q14 4 20 30v20H4z"/>
+      <path fill="#c2371f" d="M4 48h152.400v7H4z"/><path fill="#1f5f9e" d="M4 55h153v6H4z"/>
+      <path fill="#0f3d2a" d="M28 22h14v18H28zM46 22h14v18H46zM64 22h14v18H64zM82 22h14v18H82zM100 22h14v18h-14zM130 20h6q8 6 12 20h-18z"/>
+      <path fill="#0f3d2a" d="M10 20h13v38H10z"/><path fill="#8ed3e6" d="M12 23h9v33h-9z"/>
+      <path fill="#0f3d2a" d="M0 64h160v5H0z"/><circle cx="22" cy="70" r="6" fill="#0f3d2a"/><circle cx="44" cy="70" r="6" fill="#0f3d2a"/><circle cx="114" cy="70" r="6" fill="#0f3d2a"/><circle cx="136" cy="70" r="6" fill="#0f3d2a"/>
+    </symbol>
+    <symbol id="v-bike" viewBox="0 0 160 80">
+      <g fill="none" stroke="#0f3d2a" stroke-width="5"><circle cx="52" cy="54" r="20"/><circle cx="112" cy="54" r="20"/></g>
+      <path fill="none" stroke="#c2371f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M52 54L66 28H100L80 54zM66 28L80 54M98 18L112 54"/>
+      <path fill="none" stroke="#0f3d2a" stroke-width="5" stroke-linecap="round" d="M58 23h16M90 17h9"/>
+      <path fill="#ffffff" stroke="#0f3d2a" stroke-width="3" d="M100 20h24v16h-20z"/><circle cx="108" cy="16" r="6" fill="#8ccf4d"/><circle cx="117" cy="15" r="6" fill="#17643a"/>
+    </symbol>
+    <symbol id="v-walk" viewBox="0 0 160 80">
+      <g fill="none" stroke="#0f3d2a" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="54" r="20" stroke-width="5"/><circle cx="90" cy="70" r="5" stroke-width="4"/></g>
+      <path fill="none" stroke="#c2371f" stroke-width="11" stroke-linecap="round" d="M60 27L60 46"/>
+      <path fill="none" stroke="#1f5f9e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M61 48H80L88 64H95"/>
+      <path fill="none" stroke="#7a4a2b" stroke-width="6" stroke-linecap="round" d="M62 30L74 40L66 48"/>
+      <circle cx="62" cy="12" r="9" fill="#7a4a2b"/>
+      <path fill="none" stroke="#1f5f9e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M124 46L117 60L110 72M124 46L132 59L136 72"/>
+      <path fill="none" stroke="#1f9e8f" stroke-width="12" stroke-linecap="round" d="M124 27V44"/>
+      <path fill="none" stroke="#e8b48c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M125 28L137 38L145 34"/>
+      <circle cx="125" cy="12" r="9" fill="#e8b48c"/>
+    </symbol>
+    <symbol id="t-round" viewBox="0 0 40 60"><path fill="#5c3b1e" d="M18 34h4v26h-4z"/><circle cx="20" cy="21" r="19" fill="#2c8a45"/><path fill="#4fae47" d="M20 2a19 19 0 0 1 0 38a26 26 0 0 0 0-38z"/></symbol>
+    <symbol id="t-tall" viewBox="0 0 40 60"><path fill="#5c3b1e" d="M18 40h4v20h-4z"/><path fill="#17643a" d="M20 0q14 16 14 30t-14 18Q6 44 6 30T20 0z"/><path fill="#2c8a45" d="M20 0q14 16 14 30t-14 18z"/></symbol>
+    <symbol id="t-fir" viewBox="0 0 40 60"><path fill="#5c3b1e" d="M18 46h4v14h-4z"/><path fill="#0f5233" d="M20 2l13 20h-6l9 14h-6l8 13H2l8-13H4l9-14H7z"/><path fill="#17643a" d="M20 2l13 20h-6l9 14h-6l8 13H20z"/></symbol>
+    <symbol id="t-bloom" viewBox="0 0 40 60"><path fill="#5c3b1e" d="M18 34h4v26h-4z"/><circle cx="12" cy="26" r="11" fill="#e87fa4"/><circle cx="28" cy="26" r="11" fill="#e87fa4"/><circle cx="20" cy="14" r="13" fill="#f6a5c0"/></symbol>
+  </defs>
+</svg>
+
 <header class="masthead">
+  <svg class="sun" viewBox="-200 -200 400 400" aria-hidden="true" focusable="false"><path fill="#ffe16b" d="M0-196L17-128H-17zM75-181L65-112L33-124zM139-139L103-79L79-103zM181-75L124-33L112-65zM196 0L128 17V-17zM181 75L112 65L124 33zM139 139L79 103L103 79zM75 181L33 124L65 112zM0 196L-17 128H17zM-75 181L-65 112L-33 124zM-139 139L-103 79L-79 103zM-181 75L-124 33L-112 65zM-196 0L-128-17V17zM-181-75L-112-65L-124-33zM-139-139L-79-103L-103-79zM-75-181L-33-124L-65-112z"/><circle r="116" fill="#ffec9c"/></svg>
   <div class="wrap">
-    <p class="kicker">Transit Carbon Calculator <span class="kicker-sep" aria-hidden="true">/</span> A Transit 4 All PA tool</p>
+    <p class="kicker">Transit Carbon Calculator, a Transit 4 All PA tool</p>
     <h1>How much carbon does my ride save?</h1>
     <p class="lede">Turn your bus, trolley, or train commute into real numbers: CO<sub>2</sub> avoided, car miles skipped, and gas money kept. It takes about a minute, and nothing you type leaves your browser.</p>
   </div>
+  <svg class="scene" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <path fill="#c9e77c" d="M0 170Q240 60 520 130T1040 96T1440 140V300H0z"/>
+    <!-- Rowhouses, with sun on the roofs -->
+    <g transform="translate(812 66)">
+      <path fill="#e8563a" d="M0 24h46v120H0z"/><path fill="#ffffff" d="M46 14h46v130H46z"/><path fill="#5fc0d8" d="M92 24h46v120H92z"/><path fill="#f6a5c0" d="M138 10h46v134h-46z"/><path fill="#e8563a" d="M184 24h46v120h-46z"/>
+      <path fill="#0f3d2a" d="M-3 20h52v6H-3zM43 10h52v6H43zM89 20h52v6H89zM135 6h52v6h-52zM181 20h52v6h-52z"/>
+      <path fill="#1f5f9e" d="M6 18L14 6h26l-6 12zM98 18L106 6h26l-6 12zM190 18l8-12h26l-6 12z"/>
+      <path fill="#0f3d2a" d="M8 38h11v18H8zM27 38h11v18H27zM54 30h11v18H54zM73 30h11v18H73zM100 38h11v18h-11zM119 38h11v18h-11zM146 28h11v18h-11zM165 28h11v18h-11zM192 38h11v18h-11zM211 38h11v18h-11zM8 68h11v18H8zM54 64h11v18H54zM100 68h11v18h-11zM146 64h11v18h-11zM192 68h11v18h-11z"/>
+      <path fill="#ffd02e" d="M27 68h11v18H27zM73 64h11v18H73zM119 68h11v18h-11zM165 64h11v18h-11zM211 68h11v18h-11z"/>
+    </g>
+    <use href="#t-round" x="1052" y="66" width="76" height="114"/><use href="#t-fir" x="1118" y="84" width="62" height="93"/><use href="#t-bloom" x="742" y="76" width="66" height="99"/>
+    <use href="#t-round" x="300" y="44" width="72" height="108"/><use href="#t-tall" x="362" y="52" width="64" height="96"/><use href="#t-bloom" x="1230" y="70" width="60" height="90"/><use href="#t-tall" x="96" y="70" width="64" height="96"/>
+    <path fill="#8ccf4d" d="M0 216Q360 150 760 186T1440 196V300H0z"/>
+    <path fill="none" stroke="#0f3d2a" stroke-width="7" d="M0 232Q360 166 760 202T1440 212"/>
+    <path fill="none" stroke="#ffd02e" stroke-width="3" stroke-dasharray="22 18" d="M0 250Q360 184 760 220T1440 230"/>
+    <g class="rider" id="rider"><use id="riderUse" href="#v-bus" x="560" y="100" width="200" height="100" transform="rotate(2.500 660 192)"/></g>
+  </svg>
 </header>
-<div class="tactile" aria-hidden="true"></div>
 
 <main id="main">
-  <div class="wrap">
+  <div class="field-band"><div class="wrap">
     <noscript><p class="panel">This calculator needs JavaScript to do the math. The method and every source are listed in the <a href="https://github.com/meyeringn/transit-carbon-calculator#methodology">README</a>.</p></noscript>
 
     <section class="panel" id="trip" aria-labelledby="tripTitle">
@@ -108,12 +178,18 @@
       </form>
     </section>
 
+  </div></div>
+
     <section class="results" id="results" aria-labelledby="resultsTitle" hidden>
-      <div class="results-head">
-        <h2 id="resultsTitle" tabindex="-1">Your savings</h2>
+      <div class="wrap">
+        <h2 id="resultsTitle" tabindex="-1">Your ride's grove</h2>
+        <p class="headline" id="headline"></p>
         <p class="agency-line" id="agencyLine" hidden></p>
       </div>
-      <p class="headline" id="headline"></p>
+      <!-- Drawn by app.js from the real number of tree seedlings. The caption below says it in words. -->
+      <div class="grove" id="grove" aria-hidden="true"></div>
+      <div class="ground"><div class="wrap">
+      <p class="grove-caption" id="groveCaption"></p>
 
       <ol class="line" id="line" aria-label="CO2 avoided over time">
         <li class="stop"><span class="stop-when">1 week</span><span class="stop-dot" aria-hidden="true"></span><span class="stop-value" data-period="week"></span></li>
@@ -126,9 +202,11 @@
         <label for="years">Keep riding for <output id="yearsOut" for="years">10</output> years</label>
         <input id="years" name="years" type="range" min="1" max="40" step="1" value="10" aria-valuetext="10 years">
       </div>
+      </div></div>
     </section>
 
-    <section class="panel" id="details" aria-labelledby="detailsTitle" hidden>
+    <section class="details" id="details" aria-labelledby="detailsTitle" hidden>
+      <div class="wrap">
       <h2 id="detailsTitle">One year of this commute</h2>
       <dl class="stats">
         <div class="stat"><dt>Car miles skipped</dt><dd id="statMiles"></dd></div>
@@ -153,7 +231,9 @@
       </figure>
 
       <div class="share">
-        <h3>Share your number</h3>
+        <div class="share-words">
+        <h3>Share your seed packet</h3>
+        <p>Your number, ready to post. We'll give you alt text to paste with it.</p>
         <div class="actions">
           <button class="btn" type="button" id="copyPost">Copy a post</button>
           <button class="btn" type="button" id="downloadCard">Download image</button>
@@ -164,10 +244,14 @@
           <label for="postText">Your post (select all and copy)</label>
           <textarea id="postText" rows="9" readonly></textarea>
         </div>
+        </div>
+        <canvas id="cardCanvas" width="1080" height="1350" role="img" aria-label="Preview of your share image"></canvas>
+      </div>
       </div>
     </section>
 
-    <section class="panel method" id="method" aria-labelledby="methodTitle">
+    <section class="method" id="method" aria-labelledby="methodTitle">
+      <div class="wrap">
       <h2 id="methodTitle">How we calculate</h2>
       <p>This is an estimate for public education, not certified emissions accounting. Here is every step, so you can check it.</p>
       <ol class="steps">
@@ -192,19 +276,17 @@
         <li>Tree seedlings use EPA's figure for one urban tree grown for 10 years. Phone charges use EPA's per-charge figure.</li>
       </ul>
       <p class="checked">Factors last checked: <span data-fact="verified"></span>.</p>
+      </div>
     </section>
-  </div>
 </main>
 
 <footer class="footer">
   <div class="wrap">
-    <p>Built in Philadelphia by <a href="https://github.com/meyeringn">Nico Meyering</a>, a Disabled transit rider and civic technologist, as a <a href="https://transit4allpa.org">Transit 4 All PA</a> tool. Version <span data-version>2.0.0</span>.</p>
+    <p>Built in Philadelphia by <a href="https://github.com/meyeringn">Nico Meyering</a>, a Disabled transit rider and civic technologist, as a <a href="https://transit4allpa.org">Transit 4 All PA</a> tool. Version <span data-version>2.1.0</span>.</p>
     <p><a href="https://meyeringn.github.io/">More civic tools</a> <span aria-hidden="true">&middot;</span> <a href="https://github.com/meyeringn/transit-carbon-calculator">Source code</a> <span aria-hidden="true">&middot;</span> <a href="https://github.com/meyeringn/transit-carbon-calculator/blob/main/ACCESSIBILITY.md">Accessibility statement</a> <span aria-hidden="true">&middot;</span> <a href="https://github.com/meyeringn/transit-carbon-calculator/issues">Report a problem</a></p>
     <p>Privacy: your trip details stay in your browser. Page visits are counted with cookie-free GoatCounter, which records the page path only.</p>
   </div>
 </footer>
-
-<canvas id="cardCanvas" width="1080" height="1080" hidden></canvas>
 
 <script src="js/data.js"></script>
 <script src="js/core.js"></script>

@@ -106,3 +106,25 @@ test('agencies use current names', () => {
   assert.doesNotMatch(names, /^Port Authority/m);
   assert.equal(new Set(data.agencies.map(a => a.id)).size, data.agencies.length);
 });
+
+test('the grove draws the real seedling number, and more years only add trees', () => {
+  const at = years => core.calculate({ ...base, years }, data);
+  const per = core.groveScale(at(10), 200);
+  assert.equal(per, 5); // 40 years of this commute is 862 seedlings, so one tree is 5
+  assert.equal(core.groveScale(at(1), 200), per); // the scale never changes as the slider moves
+  let before = 0;
+  for (let y = 1; y <= 40; y++) {
+    const n = core.groveTrees(at(y).span.treeSeedlings, per);
+    assert.ok(n >= before && n <= 200, `year ${y}: ${n}`);
+    before = n;
+  }
+  assert.match(core.groveCaption(at(10), per), /^Keep it up for 10 years and you avoid as much CO₂ as about 215 city tree seedlings take up in 10 years of growing\. Each tree here stands for about 5 seedlings\.$/);
+});
+
+test('the grove never invents trees', () => {
+  const efficient = core.calculate({ ...base, mode: 'commuter', mpg: 80 }, data);
+  assert.equal(core.groveTrees(efficient.span.treeSeedlings, core.groveScale(efficient, 200)), 0);
+  assert.match(core.groveCaption(efficient, 1), /^No trees this time/);
+  const huge = core.calculate({ ...base, mode: 'walk', oneWayMiles: 200, daysPerWeek: 7, mpg: 5, years: 40 }, data);
+  assert.ok(core.groveTrees(huge.span.treeSeedlings, core.groveScale(huge, 200)) <= 200);
+});

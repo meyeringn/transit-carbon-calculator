@@ -1,7 +1,7 @@
-/* Transit Carbon Calculator: "line diagram" design system.
-   Ideas: the strip map over a train door, platform signage, and the yellow
-   tactile warning strip at the platform edge (an ADA feature).
-   Flat color, square-ish corners, no gradients, no soft shadows, no emoji.
+/* Transit Carbon Calculator: "every ride is a seed."
+   The page is one landscape, top to bottom: a sunny sky, a hill with your ride on it,
+   the field where you fill in your trip, the grove your trip grows, and the roots
+   (how we calculate) underground. Flat color, cut-paper shapes, no gradients, no shadows.
    Read docs/DESIGN.md before visual changes. Every text pair below is checked
    by `npm test` (scripts/check.mjs). */
 
@@ -12,39 +12,41 @@
   font-display: swap;
 }
 @font-face {
-  font-family: 'Overpass';
-  src: url('../fonts/overpass-extrabold-latin.woff') format('woff');
-  font-weight: 800;
+  font-family: 'Shrikhand';
+  src: url('../fonts/shrikhand-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
 }
 
 :root {
   /* Color tokens. Contrast vs the background named in the comment. */
-  --ink: #12263f;        /* 13.6:1 on --paper. Text, rules, buttons, the dark panel */
-  --ink-2: #0a1828;      /* hover on --ink */
-  --ink-soft: #46566b;   /*  7.5:1 on --card. Hints, captions */
-  --paper: #f4f2ec;      /* page: platform tile */
+  --ink: #0f3d2a;        /* 12.2:1 on --card. Deep leaf: text, rules, buttons, the underground */
+  --ink-2: #0a2c1e;      /* hover on --ink */
+  --ink-soft: #3c5a45;   /*  7.7:1 on --card. Hints, captions */
+  --paper: #f4fbd9;      /* new-leaf tint behind the results' details */
   --card: #ffffff;
-  --rule: #6d7a8c;       /*  4.4:1 on --card. Input borders (needs 3:1) */
-  --yellow: #ffc72c;     /* the line. Shapes on light; text only on --ink */
+  --rule: #5f7a55;       /*  4.8:1 on --card. Input borders (needs 3:1) */
+  --yellow: #ffd02e;     /* the sky. --ink on it is 8.3:1; as text only on --ink */
+  --sun: #ffec9c;        /* pale sun, behind the grove. --ink on it 10.4:1 */
+  --leaf: #8ccf4d;       /* the field. --ink on it 6.5:1 */
   --on-ink: #ffffff;
-  --on-ink-soft: #c9d3df; /* 10.1:1 on --ink */
-  --ride: #1d6b45;       /*  6.5:1 on --card. Your-ride bar */
-  --car: #a3302a;        /*  7.0:1 on --card. Car bar */
+  --on-ink-soft: #d9f0a3; /* 9.8:1 on --ink */
+  --ride: #17643a;       /*  7.2:1 on --card. Your-ride bar */
+  --car: #c2371f;        /*  5.4:1 on --card. Car bar */
   --error: #a3302a;
   --error-tint: #fbeceb;
-  --link: #1a4f86;       /*  8.4:1 on --card */
+  --link: #17643a;       /*  7.2:1 on --card */
 
   --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
-  --font-sign: 'Overpass', 'Highway Gothic', 'Arial Narrow', 'Segoe UI', system-ui, sans-serif;
-  --radius: 4px;
-  --rail: 10px;          /* thickness of the route line */
+  --font-sign: 'Shrikhand', 'Cooper Black', Georgia, serif;
+  --radius: 14px;
+  --rail: 10px;          /* thickness of the path */
 
   font-family: var(--font-body);
   font-size: 112.5%;     /* 18px base, respects browser font settings */
   line-height: 1.55;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--ink);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -56,52 +58,44 @@ a { color: var(--link); text-underline-offset: 0.18em; text-decoration-thickness
 a:hover { text-decoration-thickness: 0.16em; }
 sub { font-size: 0.7em; line-height: 0; }
 h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
-h2 { font-family: var(--font-sign); font-weight: 800; font-size: 1.5rem; letter-spacing: 0.01em; }
-h3 { font-size: 1.05rem; font-weight: 700; }
+h2 { font-family: var(--font-sign); font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; }
+h3 { font-size: 1.15rem; font-weight: 700; }
 p { margin: 0 0 1em; }
 
-/* Focus: navy ring with a yellow halo reads on light and dark backgrounds. */
+/* Focus: deep green ring with a yellow halo reads on light and dark backgrounds. */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--yellow); }
-.results :focus-visible { outline-color: var(--yellow); box-shadow: 0 0 0 6px var(--ink); }
+.ground :focus-visible, .method :focus-visible { outline-color: var(--yellow); box-shadow: 0 0 0 6px var(--ink); }
 [tabindex="-1"]:focus { outline: none; box-shadow: none; }
 
-.wrap { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2rem); }
+.defs { position: absolute; }
 
 .skip { position: absolute; left: 1rem; top: -4rem; background: var(--yellow); color: var(--ink); padding: 0.75rem 1rem; font-weight: 700; z-index: 10; }
 .skip:focus { top: 1rem; }
 
-/* ── Masthead: a station sign ── */
-.masthead { background: var(--ink); color: var(--on-ink); padding: 2.25rem 0 2rem; }
-.kicker { font-family: var(--font-sign); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: var(--yellow); margin-bottom: 0.9rem; }
-.kicker-sep { margin: 0 0.4em; color: var(--on-ink-soft); }
-.masthead h1 { font-family: var(--font-sign); font-weight: 800; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -0.01em; margin-bottom: 0.6rem; max-width: 18ch; }
-.lede { color: var(--on-ink-soft); font-size: 1.05rem; max-width: 38rem; margin: 0; }
+/* ── Sky: the question, under a big sun ── */
+.masthead { position: relative; overflow: hidden; background: var(--yellow); padding: 1.5rem 0 0; }
+.sun { position: absolute; width: clamp(22rem, 62vw, 52rem); right: clamp(-16rem, -14vw, -5rem); top: clamp(-12rem, -13vw, -4rem); }
+.masthead .wrap { position: relative; }
+.kicker { font-weight: 700; margin-bottom: 1.1rem; }
+.masthead h1 { font-family: var(--font-sign); font-weight: 400; font-size: clamp(3.1rem, 9.6vw, 6.6rem); line-height: 0.98; margin-bottom: 1.1rem; max-width: 11.5ch; text-wrap: balance; }
+.lede { font-size: 1.15rem; max-width: 35rem; margin: 0; }
+.scene { display: block; position: relative; width: 100%; height: clamp(12rem, 25vw, 22rem); margin-top: -1rem; margin-bottom: -1px; }
 
-/* The tactile warning strip: yellow with rows of raised domes. */
-.tactile {
-  height: 18px;
-  background-color: var(--yellow);
-  background-image: radial-gradient(circle, rgba(18, 38, 63, 0.38) 2.6px, transparent 3.2px);
-  background-size: 12px 12px;
-  background-position: 6px 3px;
-  border-bottom: 3px solid var(--ink);
-}
-
-main { padding: 2rem 0 3rem; }
-
-/* ── Panels ── */
-.panel { background: var(--card); border: 2px solid var(--ink); border-top-width: 6px; border-radius: var(--radius); padding: 1.5rem 1.25rem; margin-bottom: 1.75rem; }
-@media (min-width: 40rem) { .panel { padding: 2rem 2rem 1.75rem; } }
+/* ── The field: fill in your trip ── */
+.field-band { background: var(--leaf); padding: 1.5rem 0 4rem; }
+.panel { background: var(--card); border-radius: 26px; padding: 1.75rem 1.25rem; }
+@media (min-width: 40rem) { .panel { padding: 2.5rem; } }
 
 /* ── Form ── */
 .field { margin: 0 0 1.4rem; padding: 0; border: 0; min-width: 0; }
 label, legend { display: block; font-weight: 700; margin-bottom: 0.25rem; padding: 0; }
-legend { font-size: 1.05rem; margin-bottom: 0.6rem; }
+legend { font-size: 1.15rem; margin-bottom: 0.6rem; }
 .optional { font-weight: 400; color: var(--ink-soft); }
 .hint { color: var(--ink-soft); font-size: 0.92rem; margin: 0 0 0.45rem; }
 .row { display: grid; gap: 0 1.25rem; }
 @media (min-width: 34rem) { .row { grid-template-columns: 1fr 1fr; } }
-fieldset.car { border-top: 2px solid var(--ink); padding-top: 1.2rem; margin-top: 0.4rem; }
+fieldset.car { border-top: 3px solid var(--leaf); padding-top: 1.4rem; margin-top: 0.4rem; }
 fieldset.car > legend { float: left; width: 100%; margin-bottom: 0.3rem; }
 fieldset.car > legend + * { clear: both; }
 
@@ -119,14 +113,19 @@ textarea { min-height: 10rem; font-size: 0.95rem; }
 .unit-before .unit { order: -1; border-left: 2px solid var(--rule); border-right: 0; border-radius: var(--radius) 0 0 var(--radius); }
 .unit-before input { border-radius: 0 var(--radius) var(--radius) 0; }
 
-/* Mode choices: big targets, checked state shown by border, bar, and dot. */
-.choices { display: grid; gap: 0.6rem; }
-@media (min-width: 34rem) { .choices { grid-template-columns: 1fr 1fr; } }
-.choice { position: relative; display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.8rem 0.9rem; min-height: 3.4rem; border: 2px solid var(--rule); border-radius: var(--radius); background: var(--card); cursor: pointer; font-weight: 400; margin: 0; }
+/* Mode choices: pictures you can press. The checked one is shown by a filled dot,
+   a thick border, and a filled tile, never by color alone. */
+.choices { display: grid; gap: 0.75rem; }
+@media (min-width: 30rem) { .choices { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 48rem) { .choices { grid-template-columns: repeat(6, 1fr); } .choice { grid-column: span 2; } .choice:nth-child(n+4) { grid-column: span 3; } }
+.choice { position: relative; display: grid; grid-template-columns: 1.35rem 1fr; gap: 0.5rem 0.7rem; align-content: start; padding: 0.9rem 1rem 1rem; border: 3px solid var(--rule); border-radius: var(--radius); background: var(--card); cursor: pointer; font-weight: 400; margin: 0; }
 .choice:hover { border-color: var(--ink); }
-.choice input { appearance: none; -webkit-appearance: none; flex: none; width: 1.35rem; height: 1.35rem; margin: 0.1rem 0 0; border: 3px solid var(--ink); border-radius: 50%; background: var(--card); }
+.choice-art { grid-column: 1 / -1; width: 8rem; height: 4rem; }
+.choice input { appearance: none; -webkit-appearance: none; width: 1.35rem; height: 1.35rem; margin: 0.1rem 0 0; border: 3px solid var(--ink); border-radius: 50%; background: var(--card); }
 .choice input:checked { background: radial-gradient(circle, var(--ink) 45%, var(--card) 50%); }
-.choice:has(input:checked) { border-color: var(--ink); box-shadow: inset 6px 0 0 var(--yellow); }
+.choice:has(input:checked) { border-color: var(--ink); background: var(--yellow); }
+.choice:has(input:checked) .choice-hint { color: var(--ink); }
+@media (max-width: 29.99rem) { .choice { grid-template-columns: 1.35rem 1fr 4.75rem; } .choice-art { grid-column: 3; grid-row: 1; width: 4.75rem; height: 2.4rem; align-self: start; } .choice input { grid-row: 1; grid-column: 1; } .choice > span { grid-row: 1; grid-column: 2; } }
 .choice-text { display: block; font-weight: 700; line-height: 1.3; }
 .choice-hint { display: block; font-weight: 400; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.35; margin-top: 0.15rem; }
 
@@ -137,31 +136,34 @@ textarea { min-height: 10rem; font-size: 0.95rem; }
 .error-summary a { color: var(--error); font-weight: 700; }
 
 /* ── Buttons ── */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.6rem 1.3rem; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer; text-decoration: none; }
 .btn:hover { background: var(--paper); }
-.btn-primary { width: 100%; background: var(--ink); color: var(--on-ink); font-family: var(--font-sign); font-weight: 800; font-size: 1.15rem; letter-spacing: 0.02em; min-height: 3.5rem; margin-top: 0.4rem; }
+.btn-primary { width: 100%; background: var(--ink); color: var(--on-ink); font-family: var(--font-sign); font-weight: 400; font-size: 1.6rem; min-height: 4.25rem; margin-top: 0.4rem; }
 .btn-primary:hover { background: var(--ink-2); text-decoration: underline; text-underline-offset: 0.2em; }
 .btn-quiet { border-color: var(--rule); color: var(--ink-soft); }
 
-/* ── Results: the line diagram ── */
-.results { background: var(--ink); color: var(--on-ink); border-radius: var(--radius); padding: 1.5rem 1.25rem 1.25rem; margin-bottom: 1.75rem; }
-@media (min-width: 40rem) { .results { padding: 2rem 2rem 1.5rem; } }
-.results-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
-.results h2 { color: var(--yellow); text-transform: uppercase; letter-spacing: 0.06em; font-size: 1.05rem; margin-bottom: 0.6rem; }
-.agency-line { color: var(--on-ink-soft); font-size: 0.92rem; margin: 0 0 0.6rem; }
-.headline { font-size: clamp(1.25rem, 3.4vw, 1.6rem); font-weight: 700; line-height: 1.3; margin-bottom: 1.6rem; max-width: 34ch; }
+/* ── Results: the grove your ride grows, then the path along the ground ── */
+.results { background: var(--sun); padding-top: 3rem; }
+.results h2 { margin-bottom: 0.4rem; }
+.headline { font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 700; line-height: 1.3; margin: 0; max-width: 38ch; }
+.agency-line { color: var(--ink-soft); margin: 0.4rem 0 0; }
+.grove svg { display: block; width: 100%; height: auto; margin-bottom: -1px; }
+.tree { visibility: hidden; transform: scale(0); transform-box: fill-box; transform-origin: 50% 100%; }
+.tree.grown { visibility: visible; transform: none; }
+.ground { background: var(--ink); color: var(--on-ink); padding: 2rem 0 3rem; }
+.grove-caption { font-size: 1.15rem; max-width: 42rem; margin-bottom: 2.25rem; }
 
 .line { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
 .line::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: calc(1.5rem + 11px); height: var(--rail); background: var(--yellow); border-radius: 0; transform-origin: left center; }
 .stop { display: grid; grid-template-rows: 1.5rem 32px auto; justify-items: center; text-align: center; gap: 0.5rem; position: relative; }
-.stop-when { font-family: var(--font-sign); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; color: var(--on-ink-soft); align-self: end; }
+.stop-when { font-weight: 700; font-size: 1rem; color: var(--on-ink-soft); align-self: end; }
 .stop-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--on-ink); border: 6px solid var(--yellow); position: relative; z-index: 1; }
 .stop-end .stop-dot { width: 32px; height: 32px; background: var(--yellow); border: 6px solid var(--on-ink); box-shadow: 0 0 0 4px var(--yellow); }
-.stop-value { font-family: var(--font-sign); font-weight: 800; font-size: clamp(1.05rem, 3vw, 1.45rem); line-height: 1.15; }
-.stop-value small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 0.78rem; color: var(--on-ink-soft); letter-spacing: 0; }
+.stop-value { font-family: var(--font-sign); font-weight: 400; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.1; }
+.stop-value small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 1rem; line-height: 1.3; color: var(--on-ink-soft); }
 .stop-end .stop-when { color: var(--yellow); }
 
-/* Narrow screens: the strip map turns vertical, like a station column. */
+/* Narrow screens: the path turns vertical. */
 @media (max-width: 33.99rem) {
   .line { grid-template-columns: 1fr; gap: 1.1rem; padding-left: 0.25rem; }
   .line::before { left: calc(0.25rem + 11px); right: auto; top: 16px; bottom: 16px; width: var(--rail); height: auto; transform-origin: center top; }
@@ -172,14 +174,19 @@ textarea { min-height: 10rem; font-size: 0.95rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Trees grow when you ask for more years. Your ride rolls in when you pick it. */
+  .tree { transition: transform 450ms cubic-bezier(0.2, 1.4, 0.4, 1), visibility 0s linear 450ms; }
+  .tree.grown { transition: transform 450ms cubic-bezier(0.2, 1.4, 0.4, 1), visibility 0s; }
+  .rider.arrive { animation: arrive 700ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+  @keyframes arrive { from { transform: translate(-260px, -6px); } to { transform: none; } }
   .results.is-new .line::before { animation: draw 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @media (max-width: 33.99rem) { @keyframes draw { from { transform: scaleY(0); } to { transform: scaleY(1); } } }
 }
 
-.years { display: grid; gap: 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.35); padding-top: 1rem; }
-.years label { color: var(--on-ink); font-weight: 700; margin: 0; }
-.years output { font-family: var(--font-sign); font-weight: 800; color: var(--yellow); font-size: 1.2em; }
+.years { display: grid; gap: 0.4rem; margin-top: 2.25rem; }
+.years label { color: var(--on-ink); font-weight: 700; font-size: 1.2rem; margin: 0; }
+.years output { font-family: var(--font-sign); font-weight: 400; color: var(--yellow); font-size: 1.7em; line-height: 1; }
 input[type=range] { width: 100%; height: 2.75rem; margin: 0; background: transparent; accent-color: var(--yellow); cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track { height: 8px; background: var(--on-ink-soft); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--on-ink); }
@@ -188,45 +195,58 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 
 input[type=range] { -webkit-appearance: none; appearance: none; }
 
 /* ── Details ── */
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin: 0 0 1rem; }
-.stat { border-top: 4px solid var(--ink); padding-top: 0.5rem; }
-.stat dt { font-size: 0.9rem; color: var(--ink-soft); font-weight: 700; }
-.stat dd { margin: 0.1rem 0 0; font-family: var(--font-sign); font-weight: 800; font-size: clamp(1.3rem, 4vw, 1.75rem); line-height: 1.15; }
+.details { background: var(--paper); padding: 3.5rem 0 4rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.5rem; margin: 1.5rem 0; }
+.stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.stat dt { font-weight: 700; line-height: 1.3; }
+.stat dd { margin: 0 0 0.3rem; font-family: var(--font-sign); font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1; }
 .equiv { color: var(--ink-soft); }
 
-.compare { margin: 1.5rem 0; padding: 1rem 0 0; border-top: 2px solid var(--ink); }
-.compare figcaption { font-weight: 700; margin-bottom: 0.8rem; }
+.compare { margin: 2.5rem 0; }
+.compare figcaption { font-weight: 700; font-size: 1.15rem; margin-bottom: 0.8rem; }
 .bar-row { display: grid; grid-template-columns: 9.5rem 1fr auto; align-items: center; gap: 0.75rem; margin-bottom: 0.7rem; }
 .bar-name { font-weight: 700; font-size: 0.95rem; }
-.bar-track { height: 1.1rem; background: var(--paper); border: 1px solid var(--rule); }
+.bar-track { height: 2rem; background: var(--card); border-radius: 999px; overflow: hidden; border: 2px solid var(--rule); }
 .bar { display: block; height: 100%; width: 0; }
 .bar-ride { background: var(--ride); }
-.bar-car { background: repeating-linear-gradient(135deg, var(--car) 0 8px, #7d241f 8px 12px); }
+.bar-car { background: repeating-linear-gradient(135deg, var(--car) 0 8px, #93260f 8px 12px); }
 .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 6.5rem; text-align: right; }
 @media (max-width: 33.99rem) {
   .bar-row { grid-template-columns: 1fr auto; row-gap: 0.25rem; }
   .bar-track { grid-column: 1 / -1; grid-row: 2; }
 }
 
-.share { border-top: 2px solid var(--ink); padding-top: 1rem; }
+.share { display: grid; gap: 1.75rem 3rem; align-items: center; background: var(--leaf); border-radius: 26px; padding: 1.75rem 1.25rem; margin-top: 3rem; }
+.share h3 { font-family: var(--font-sign); font-weight: 400; font-size: clamp(1.7rem, 4vw, 2.3rem); }
+#cardCanvas { display: block; width: min(100%, 21rem); height: auto; justify-self: center; transform: rotate(2deg); }
+@media (min-width: 48rem) { .share { grid-template-columns: minmax(0, 1fr) 21rem; padding: 2.5rem; } }
+.share .btn-quiet { background: none; border-color: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .status:empty { padding: 0; margin: 0; border: 0; } /* stays in the a11y tree so role=status announces */
-.status { margin: 0.8rem 0 0; padding: 0.7rem 0.9rem; border-left: 6px solid var(--yellow); background: var(--paper); }
+.status { margin: 0.8rem 0 0; padding: 0.7rem 0.9rem; border-radius: var(--radius); background: var(--card); }
 .fallback { margin-top: 0.8rem; }
 
-/* ── Method ── */
+/* ── Method: the roots, underground ── */
+.method { background: var(--ink); color: var(--on-ink); padding: 4rem 0 3rem; }
+.method h2 { color: var(--yellow); }
+.method h3 { margin-top: 2rem; }
+.method a { color: var(--on-ink-soft); }
+.method .wrap > p, .method li { max-width: 44rem; }
 .method ol.steps { padding-left: 1.3rem; }
 .method li { margin-bottom: 0.35rem; }
 .table-wrap { overflow-x: auto; margin: 1rem 0 1.25rem; }
 .factors { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 .factors caption { text-align: left; font-weight: 700; margin-bottom: 0.4rem; }
 .factors th, .factors td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.factors thead th { border-bottom: 2px solid var(--ink); }
+.factors thead th { border-bottom: 3px solid var(--on-ink-soft); }
 .factors td.num { font-variant-numeric: tabular-nums; }
-.checked { color: var(--ink-soft); font-size: 0.92rem; margin: 0; }
+.checked { color: var(--on-ink-soft); font-size: 0.92rem; margin: 0; }
 
 /* ── Footer ── */
-.footer { border-top: 6px solid var(--ink); background: var(--card); padding: 1.5rem 0 2rem; font-size: 0.95rem; color: var(--ink-soft); }
+.footer { background: var(--ink); color: var(--on-ink); padding: 1.5rem 0 2.5rem; }
+.footer .wrap { border-top: 0; }
+.footer a { color: var(--on-ink-soft); }
+.footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
 .footer p { margin: 0 0 0.6rem; }
 
 [hidden] { display: none !important; }
@@ -235,7 +255,7 @@ input[type=range] { -webkit-appearance: none; appearance: none; }
 @media (forced-colors: active) {
   .choice input { appearance: auto; -webkit-appearance: radio; background: none; border: 0; }
   .choice:has(input:checked) { border-width: 4px; border-color: Highlight; }
-  .stop-dot, .line::before, .bar, .tactile { forced-color-adjust: none; }
+  .stop-dot, .line::before, .bar, .scene, .sun, .grove svg, .choice-art { forced-color-adjust: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -243,7 +263,7 @@ input[type=range] { -webkit-appearance: none; appearance: none; }
 }
 
 @media print {
-  .masthead, .tactile, .share, .skip { display: none; }
-  .results { background: none; color: var(--ink); border: 2px solid var(--ink); }
-  .results h2, .stop-when, .stop-end .stop-when { color: var(--ink); }
+  .masthead, .grove, .share, .skip { display: none; }
+  .results, .ground, .method, .footer { background: none; color: var(--ink); }
+  .results h2, .method h2, .stop-when, .stop-end .stop-when, .stop-value small, .years output, .method a, .footer a, .checked { color: var(--ink); }
 }

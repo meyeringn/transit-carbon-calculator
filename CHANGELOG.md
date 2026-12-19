@@ -4,6 +4,8 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- v2.1.0: a new look, "every ride is a seed." Your trip grows a grove, drawn from EPA's tree seedling figure, and the share image is now a seed packet in 4:5. The math and every factor are unchanged. See docs/DESIGN.md.
+- Biking, walking, or rolling no longer says it happens "on" a transit agency.
 - Pin every GitHub Action to an exact commit, add an OpenSSF Scorecard check, a standard row of README badges, and this changelog.
 
 ## [v2.0.0] - 2026-12-11

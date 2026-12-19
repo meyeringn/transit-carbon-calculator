@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/meyeringn/transit-carbon-calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/meyeringn/transit-carbon-calculator/actions/workflows/ci.yml) [![Accessibility check](https://github.com/meyeringn/transit-carbon-calculator/actions/workflows/accessibility.yml/badge.svg)](https://github.com/meyeringn/transit-carbon-calculator/actions/workflows/accessibility.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/meyeringn/transit-carbon-calculator/badge)](https://scorecard.dev/viewer/?uri=github.com/meyeringn/transit-carbon-calculator) [![License](https://img.shields.io/github/license/meyeringn/transit-carbon-calculator)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/meyeringn/transit-carbon-calculator?label=release)](https://github.com/meyeringn/transit-carbon-calculator/releases/latest)
 
-[![A navy transit line diagram with yellow stops labeled week, month, year, and 10 years, under the question: How much carbon does my ride save?](og-image.png)](https://meyeringn.github.io/transit-carbon-calculator/)
+[![A bus rides over a green hill past rowhouses with solar panels, under a big yellow sun and the question: How much carbon does my ride save?](og-image.png)](https://meyeringn.github.io/transit-carbon-calculator/)
 
 **How much carbon does my ride save?** A free, private calculator that turns a daily bus, trolley, subway, or train commute into real numbers: pounds of CO₂ avoided, car miles skipped, gallons of gas not burned, and gas money kept, by the week, month, year, and as many years as you keep riding.
 
@@ -101,4 +101,4 @@ Spot an outdated factor or want something added? [Open an issue](https://github.
 
 ## License
 
-[MIT](LICENSE). Fonts: Atkinson Hyperlegible Next and Overpass, both under the [SIL Open Font License](fonts/).
+[MIT](LICENSE). Fonts: Atkinson Hyperlegible Next and Shrikhand, both under the [SIL Open Font License](fonts/).

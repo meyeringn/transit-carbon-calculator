@@ -10,7 +10,7 @@
   'use strict';
 
   return {
-    version: '2.0.0',
+    version: '2.1.0',
     verified: 'November 2026',
     verifiedISO: '2026-11-19',
     siteUrl: 'https://meyeringn.github.io/transit-carbon-calculator/',
