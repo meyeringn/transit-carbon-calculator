@@ -81,6 +81,11 @@ await check('every form control has an accessible name', async () => {
   }).map(el => el.id || el.name));
   assert.deepEqual(unnamed, []);
 });
+await check('the ride you pick is the one on the hill', async () => {
+  await page.check('input[name=mode][value=walk]');
+  assert.equal(await page.getAttribute('#riderUse', 'href'), '#v-walk');
+  await page.check('input[name=mode][value=bus]');
+});
 await check('empty submit shows a focused error summary and marks fields invalid', async () => {
   await page.click('button[type=submit]');
   assert.equal(await page.isVisible('#errorSummary'), true);
@@ -107,6 +112,8 @@ await check('the years slider moves the last stop', async () => {
   assert.equal(await page.textContent('#spanLabel'), '25 years');
   assert.match(await page.textContent('[data-period=span]'), /^71,249/);
   assert.equal(await page.getAttribute('#years', 'aria-valuetext'), '25 years');
+  assert.match(await page.textContent('#groveCaption'), /about 539 city tree seedlings/);
+  assert.equal(await page.locator('.tree.grown').count(), 108); // 539 seedlings, 5 to a tree
 });
 await check('copy a post puts plain text with the link on the clipboard', async () => {
   await page.click('#copyPost');
@@ -119,6 +126,7 @@ await check('download image saves a PNG and offers alt text', async () => {
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#downloadCard')]);
   assert.equal(download.suggestedFilename(), 'my-transit-carbon-savings.png');
   await page.waitForFunction(() => /Alt text you can paste with it: Transit Carbon Calculator card/.test(document.getElementById('shareStatus').textContent));
+  assert.match(await page.getAttribute('#cardCanvas', 'aria-label'), /^Transit Carbon Calculator card/);
 });
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/desktop-results.png`, fullPage: true, animations: 'disabled' });
 await check('start over clears results and keeps the live gas price', async () => {
@@ -160,6 +168,7 @@ await check('a very efficient car shows a signed result, never a fake zero', asy
   await fillTrip(p, { mode: 'commuter', agency: '' });
   assert.match(await p.textContent('#headline'), /car this efficient/);
   assert.match(await p.textContent('[data-period=annual]'), /more CO₂ than this car/);
+  assert.equal(await p.locator('.tree.grown').count(), 0);
   await context.close();
 });
 await check('walk or roll shows zero ride emissions', async () => {

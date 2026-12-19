@@ -90,6 +90,27 @@
     };
   }
 
+  /**
+   * The grove picture: how many seedlings one drawn tree stands for. Chosen from the
+   * longest ride the slider allows, so adding years only ever adds trees.
+   */
+  function groveScale(result, slots, years = LIMITS.years.max) {
+    const most = result.annual.treeSeedlings * years;
+    for (let size = 1; ; size *= 10) for (const step of [1, 5]) if (most / (size * step) <= slots) return size * step;
+  }
+  /** Trees to draw. Any real saving gets at least one. */
+  function groveTrees(n, per) {
+    return n > 0 ? Math.max(1, Math.round(n / per)) : 0;
+  }
+  /** The grove in words, for everyone, including people who can't see the picture. */
+  function groveCaption(result, per) {
+    const n = result.span.treeSeedlings;
+    const over = `${result.years} ${result.years === 1 ? 'year' : 'years'}`;
+    if (n <= 0) return 'No trees this time. This car beats the national average for this kind of ride.';
+    return `Keep it up for ${over} and you avoid as much CO₂ as about ${plural(n, 'city tree seedling takes', 'city tree seedlings take')} up in 10 years of growing. `
+      + (per === 1 ? 'Each tree here stands for one seedling.' : `Each tree here stands for about ${number(per)} seedlings.`);
+  }
+
   // ── Formatting ──
   const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   const nf1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
@@ -161,5 +182,5 @@
     return `Transit Carbon Calculator card. ${cap(going(result.mode))}${via} instead of driving ${co2}, skips ${number(a.miles)} car miles, and keeps ${money(a.dollars)} in gas money.`;
   }
 
-  return { LIMITS, going, savedParts, validate, calculate, carLbsPerMile, rideLbsPerMile, number, lbs, money, plural, headline, sharePost, imageAltText };
+  return { LIMITS, groveScale, groveTrees, groveCaption, going, savedParts, validate, calculate, carLbsPerMile, rideLbsPerMile, number, lbs, money, plural, headline, sharePost, imageAltText };
 });
